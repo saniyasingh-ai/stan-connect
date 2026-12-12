@@ -3,7 +3,7 @@ fastapi
 uvicorn[standard]
 pydantic>=2.14.0
 pydantic-settings
-sqlalchemy
+sqlalchemy>=2.0,<2.1
 python-dotenv
 
 # Milestone 2 (AI matching - uncomment/install in Milestone 2)
