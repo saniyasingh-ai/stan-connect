@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     app_name: str = "Stan Connect"
     database_url: str = DEFAULT_DATABASE_URL
     frontend_origin: str = "http://localhost:5173"
+    session_cookie_name: str = "stan_session"
+    csrf_cookie_name: str = "stan_csrf"
+    session_ttl_hours: int = 168
+    session_cookie_secure: bool = False
 
     # Milestone 2 placeholder (do not hardcode real keys here)
     gemini_api_key: str = ""
