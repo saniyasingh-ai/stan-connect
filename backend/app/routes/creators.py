@@ -10,8 +10,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Creator
-from app.routes.auth import get_current_creator, require_csrf
+from app.routes.auth import (
+    get_current_creator,
+    get_current_user,
+    require_csrf,
+)
 from app.schemas import (
+    CreatorCreate,
     CreatorMatchResponse,
     CreatorResponse,
     CreatorUpdate,
@@ -20,6 +25,84 @@ from app.services.matching import score_creators
 
 
 router = APIRouter(prefix="/api/creators", tags=["creators"])
+
+
+@router.post("/me", response_model=CreatorResponse, status_code=201)
+def create_my_creator_profile(
+    profile: CreatorCreate,
+    current_user=Depends(get_current_user),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+):
+    """Create a new creator profile and link it to the logged-in account."""
+
+    if current_user.creator_id is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Your account already has a creator profile.",
+        )
+
+    existing_username = db.scalar(
+        select(Creator.id).where(
+            Creator.username == profile.username
+        )
+    )
+
+    if existing_username is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="That username is already in use.",
+        )
+
+    creator = Creator(
+        **profile.model_dump(mode="json")
+    )
+
+    try:
+        db.add(creator)
+        db.flush()
+
+        current_user.creator_id = creator.id
+
+        db.commit()
+        db.refresh(creator)
+
+    except IntegrityError as error:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The profile could not be created because "
+                "the username or account link already exists."
+            ),
+        ) from error
+
+    return creator
+
+
+@router.get("/me", response_model=CreatorResponse)
+def get_my_creator_profile(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Retrieve the creator profile linked to the logged-in account."""
+
+    if current_user.creator_id is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Creator profile not found. Create your profile first.",
+        )
+
+    creator = db.get(Creator, current_user.creator_id)
+
+    if creator is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Creator profile not found.",
+        )
+
+    return creator
 
 
 @router.get("", response_model=list[CreatorResponse])
