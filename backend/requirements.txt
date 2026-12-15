@@ -9,3 +9,6 @@ python-dotenv
 
 # Milestone 2 (AI matching - uncomment/install in Milestone 2)
 # google-genai
+
+# HTTP integration testing
+httpx
