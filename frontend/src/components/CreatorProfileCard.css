@@ -1,0 +1,64 @@
+.cpc-card {
+  --cpc-ink: #172033;
+  --cpc-muted: #647087;
+  --cpc-line: #e2e8f0;
+  --cpc-blue: #2563eb;
+  width: 100%;
+  max-width: 720px;
+  padding: 22px;
+  border: 1px solid var(--cpc-line);
+  border-radius: 14px;
+  color: var(--cpc-ink);
+  background: #fff;
+  box-shadow: 0 2px 7px #0f172a0a;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.cpc-card *, .cpc-card *::before, .cpc-card *::after { box-sizing: border-box; }
+.cpc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.cpc-identity { min-width: 0; display: flex; align-items: center; gap: 13px; }
+.cpc-avatar { width: 58px; height: 58px; flex: 0 0 58px; display: block; border-radius: 50%; object-fit: cover; background: #eff3ff; }
+.cpc-avatar-initials { display: grid; place-items: center; border: 1px solid #dbe5ff; color: #3155a4; background: linear-gradient(145deg, #e9efff, #f5edff); font-size: 18px; font-weight: 700; letter-spacing: .3px; }
+.cpc-name-wrap { min-width: 0; }
+.cpc-name { overflow: hidden; margin: 0; color: #111827; font-size: 17px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.cpc-username { margin: 3px 0 0; color: var(--cpc-muted); font-size: 13px; }
+.cpc-niche-badge { max-width: 44%; padding: 6px 10px; border-radius: 999px; color: #1d4ed8; background: #eff6ff; font-size: 11px; font-weight: 650; line-height: 1.35; text-align: center; }
+.cpc-bio { margin: 17px 0; color: #4b5563; font-size: 13px; line-height: 1.65; }
+.cpc-match-summary { display: grid; gap: 8px; margin: -4px 0 15px; padding: 10px 12px; border-radius: 8px; background: #f5f8ff; }
+.cpc-match-score { color: #1d4ed8; font-size: 13px; font-weight: 750; }
+.cpc-match-score small { color: #71809a; font-size: 10px; font-weight: 600; }
+.cpc-match-reasons { display: grid; gap: 4px; margin: 0; padding-left: 16px; color: #58647a; font-size: 10px; line-height: 1.45; }
+.cpc-stats { display: grid; grid-template-columns: 1.25fr 1fr .8fr; gap: 10px; padding: 13px 0; border-top: 1px solid #eef1f5; border-bottom: 1px solid #eef1f5; }
+.cpc-stat, .cpc-meta-item { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cpc-stat-label, .cpc-meta-label { color: #8993a5; font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; }
+.cpc-stat-value, .cpc-meta-value { overflow: hidden; color: #263247; font-size: 12px; font-weight: 600; text-overflow: ellipsis; }
+.cpc-meta-grid { display: grid; gap: 15px; padding: 15px 0 17px; }
+.cpc-meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cpc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cpc-tag { max-width: 100%; padding: 5px 8px; border: 1px solid #e6eaf1; border-radius: 6px; color: #58647a; background: #fafbfc; font-size: 10px; line-height: 1.3; }
+.cpc-actions { display: flex; gap: 10px; }
+.cpc-button { min-height: 40px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 650; transition: background-color .16s, border-color .16s, transform .16s; }
+.cpc-button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+.cpc-button-secondary { flex: 0 0 auto; border-color: #cbd5e1; color: #334155; background: #fff; }
+.cpc-button-secondary:hover { border-color: #94a3b8; background: #f8fafc; }
+.cpc-button-primary { flex: 1; color: #fff; background: var(--cpc-blue); }
+.cpc-button-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+.cpc-button-primary:disabled { cursor: not-allowed; color: #64748b; background: #e2e8f0; box-shadow: none; transform: none; }
+.cpc-button-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+@media (max-width: 540px) {
+  .cpc-card { padding: 17px; border-radius: 12px; }
+  .cpc-avatar { width: 50px; height: 50px; flex-basis: 50px; }
+  .cpc-name { font-size: 15px; }
+  .cpc-username { font-size: 12px; }
+  .cpc-niche-badge { max-width: 40%; padding: 5px 8px; font-size: 10px; }
+  .cpc-stats { grid-template-columns: 1.1fr .85fr .8fr; gap: 7px; }
+  .cpc-stat-value, .cpc-meta-value { font-size: 11px; }
+  .cpc-actions { flex-direction: column; }
+  .cpc-button-secondary, .cpc-button-primary { width: 100%; flex: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpc-button { transition-duration: .01ms; }
+}
