@@ -38,6 +38,8 @@ export default function CreatorOnboarding({ onSubmit }) {
   const [profile, setProfile] = useState(initialProfile);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const update = (key, value) => {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -66,7 +68,7 @@ export default function CreatorOnboarding({ onSubmit }) {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!validate()) {
       setSubmitted(false);
@@ -172,6 +174,10 @@ export default function CreatorOnboarding({ onSubmit }) {
 
             <div className="co-fields-grid co-bottom-grid">
               <div className="co-field">
+                <label htmlFor="co-platform">Main platform <span>*</span></label>
+                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)}><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option></select>
+              </div>
+              <div className="co-field">
                 <label htmlFor="co-availability">Availability <span>*</span></label>
                 <select id="co-availability" value={profile.availability} onChange={(e) => update("availability", e.target.value)} aria-invalid={Boolean(errors.availability)} aria-describedby={errors.availability ? "availability-error" : undefined}>
                   <option value="" disabled>Select your availability</option><option>Weekdays</option><option>Weekends</option><option>Flexible</option><option>Evenings</option>
@@ -187,8 +193,9 @@ export default function CreatorOnboarding({ onSubmit }) {
               </div>
             </div>
 
+            {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {submitted && <p className="co-success" role="status"><span aria-hidden="true">✓</span> Your creator profile is ready to go.</p>}
-            <button className="co-submit" type="submit">Complete my profile <span aria-hidden="true">↗</span></button>
+            <button className="co-submit" type="submit" disabled={saving}>{saving ? "Saving profile…" : "Complete my profile"} <span aria-hidden="true">↗</span></button>
             <p className="co-privacy-note"><span aria-hidden="true">♡</span> Your info stays yours. We’ll only use it to make better connections.</p>
           </form>
         </section>
