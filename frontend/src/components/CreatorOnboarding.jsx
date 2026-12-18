@@ -17,6 +17,7 @@ const initialProfile = {
   username: "",
   location: "",
   niche: "",
+  platform: "Instagram",
   collaborationGoals: [],
   contentStyle: "",
   availability: "",
@@ -28,6 +29,7 @@ const fieldLabels = {
   username: "Username",
   location: "Location",
   niche: "Content niche",
+  platform: "Main platform",
   collaborationGoals: "Collaboration goals",
   contentStyle: "Content style",
   availability: "Availability",
@@ -38,6 +40,8 @@ export default function CreatorOnboarding({ onSubmit }) {
   const [profile, setProfile] = useState(initialProfile);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
@@ -76,21 +80,32 @@ export default function CreatorOnboarding({ onSubmit }) {
       firstInvalid?.focus();
       return;
     }
-    const completedProfile = {
-      creatorName: profile.creatorName.trim(),
+    const followerCounts = { "under-1k": 500, "1k-10k": 5000, "10k-50k": 25000, "50k-100k": 75000, "100k-plus": 100000 };
+    const payload = {
+      name: profile.creatorName.trim(),
       username: profile.username.trim().replace(/^@/, ""),
-      location: profile.location.trim(),
+      city: profile.location.trim(),
       niche: profile.niche.trim(),
-      collaborationGoals: [...profile.collaborationGoals],
-      contentStyle: profile.contentStyle,
+      platform: profile.platform,
+      follower_count: followerCounts[profile.followerCount],
+      collaboration_goals: profile.collaborationGoals.join(", "),
+      content_style: profile.contentStyle,
       availability: profile.availability,
-      followerCount: profile.followerCount,
+      bio: "",
     };
-    onSubmit?.(completedProfile);
-    setSubmitted(true);
+    setSaving(true);
+    setSaveError("");
+    try {
+      await onSubmit?.(payload);
+      setSubmitted(true);
+    } catch (error) {
+      setSaveError(error.message || "Could not save your profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const errorProps = (key) => ({
+    const errorProps = (key) => ({
     id: `${key}-error`,
     className: "co-error",
     role: "alert",
@@ -175,6 +190,12 @@ export default function CreatorOnboarding({ onSubmit }) {
             <div className="co-fields-grid co-bottom-grid">
               <div className="co-field">
                 <label htmlFor="co-platform">Main platform <span>*</span></label>
+                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)}>
+                  <option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option>
+                </select>
+              </div>
+              <div className="co-field">
+                <label htmlFor="co-platform">Main platform <span>*</span></label>
                 <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)}><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option></select>
               </div>
               <div className="co-field">
@@ -193,6 +214,7 @@ export default function CreatorOnboarding({ onSubmit }) {
               </div>
             </div>
 
+            {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {submitted && <p className="co-success" role="status"><span aria-hidden="true">✓</span> Your creator profile is ready to go.</p>}
             <button className="co-submit" type="submit" disabled={saving}>{saving ? "Saving profile…" : "Complete my profile"} <span aria-hidden="true">↗</span></button>
