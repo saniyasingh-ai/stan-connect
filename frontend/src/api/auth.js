@@ -7,7 +7,7 @@ function csrfToken() {
 async function authRequest(path, { method = "GET", body } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (method !== "GET") {
+  if (method === "POST" && path === "/api/auth/logout") {
     const token = csrfToken();
     if (!token) throw new Error("Your security token is missing. Please refresh and try again.");
     headers["X-CSRF-Token"] = token;
