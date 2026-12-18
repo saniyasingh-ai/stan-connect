@@ -42,8 +42,6 @@ export default function CreatorOnboarding({ onSubmit }) {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
 
   const update = (key, value) => {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -190,13 +188,10 @@ export default function CreatorOnboarding({ onSubmit }) {
             <div className="co-fields-grid co-bottom-grid">
               <div className="co-field">
                 <label htmlFor="co-platform">Main platform <span>*</span></label>
-                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)}>
+                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)} aria-invalid={Boolean(errors.platform)}>
                   <option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option>
                 </select>
-              </div>
-              <div className="co-field">
-                <label htmlFor="co-platform">Main platform <span>*</span></label>
-                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)}><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option></select>
+                {errors.platform && <span {...errorProps("platform")}>{errors.platform}</span>}
               </div>
               <div className="co-field">
                 <label htmlFor="co-availability">Availability <span>*</span></label>
@@ -214,7 +209,6 @@ export default function CreatorOnboarding({ onSubmit }) {
               </div>
             </div>
 
-            {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {submitted && <p className="co-success" role="status"><span aria-hidden="true">✓</span> Your creator profile is ready to go.</p>}
             <button className="co-submit" type="submit" disabled={saving}>{saving ? "Saving profile…" : "Complete my profile"} <span aria-hidden="true">↗</span></button>
