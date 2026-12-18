@@ -254,12 +254,19 @@ def get_creator_matches(
         ge=1,
         le=100,
     ),
+    current_creator: Creator = Depends(get_current_creator),
     db: Session = Depends(get_db),
 ):
-    """Return ranked creator matches with optional filters."""
+    """Return ranked matches only for the authenticated creator."""
+
+    if creator_id != current_creator.id:
+        raise HTTPException(
+            status_code=403,
+            detail="You can only view matches for your own creator profile.",
+        )
 
     return list_creator_matches(
-        creator_id,
+        current_creator.id,
         match_type,
         min_score,
         limit,

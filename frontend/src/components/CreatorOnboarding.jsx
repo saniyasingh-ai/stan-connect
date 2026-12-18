@@ -17,6 +17,7 @@ const initialProfile = {
   username: "",
   location: "",
   niche: "",
+  platform: "Instagram",
   collaborationGoals: [],
   contentStyle: "",
   availability: "",
@@ -28,6 +29,7 @@ const fieldLabels = {
   username: "Username",
   location: "Location",
   niche: "Content niche",
+  platform: "Main platform",
   collaborationGoals: "Collaboration goals",
   contentStyle: "Content style",
   availability: "Availability",
@@ -38,6 +40,8 @@ export default function CreatorOnboarding({ onSubmit }) {
   const [profile, setProfile] = useState(initialProfile);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const update = (key, value) => {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -66,7 +70,7 @@ export default function CreatorOnboarding({ onSubmit }) {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!validate()) {
       setSubmitted(false);
@@ -74,21 +78,32 @@ export default function CreatorOnboarding({ onSubmit }) {
       firstInvalid?.focus();
       return;
     }
-    const completedProfile = {
-      creatorName: profile.creatorName.trim(),
+    const followerCounts = { "under-1k": 500, "1k-10k": 5000, "10k-50k": 25000, "50k-100k": 75000, "100k-plus": 100000 };
+    const payload = {
+      name: profile.creatorName.trim(),
       username: profile.username.trim().replace(/^@/, ""),
-      location: profile.location.trim(),
+      city: profile.location.trim(),
       niche: profile.niche.trim(),
-      collaborationGoals: [...profile.collaborationGoals],
-      contentStyle: profile.contentStyle,
+      platform: profile.platform,
+      follower_count: followerCounts[profile.followerCount],
+      collaboration_goals: profile.collaborationGoals.join(", "),
+      content_style: profile.contentStyle,
       availability: profile.availability,
-      followerCount: profile.followerCount,
+      bio: "",
     };
-    onSubmit?.(completedProfile);
-    setSubmitted(true);
+    setSaving(true);
+    setSaveError("");
+    try {
+      await onSubmit?.(payload);
+      setSubmitted(true);
+    } catch (error) {
+      setSaveError(error.message || "Could not save your profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const errorProps = (key) => ({
+    const errorProps = (key) => ({
     id: `${key}-error`,
     className: "co-error",
     role: "alert",
@@ -172,6 +187,13 @@ export default function CreatorOnboarding({ onSubmit }) {
 
             <div className="co-fields-grid co-bottom-grid">
               <div className="co-field">
+                <label htmlFor="co-platform">Main platform <span>*</span></label>
+                <select id="co-platform" value={profile.platform} onChange={(e) => update("platform", e.target.value)} aria-invalid={Boolean(errors.platform)}>
+                  <option>Instagram</option><option>YouTube</option><option>TikTok</option><option>LinkedIn</option><option>Other</option>
+                </select>
+                {errors.platform && <span {...errorProps("platform")}>{errors.platform}</span>}
+              </div>
+              <div className="co-field">
                 <label htmlFor="co-availability">Availability <span>*</span></label>
                 <select id="co-availability" value={profile.availability} onChange={(e) => update("availability", e.target.value)} aria-invalid={Boolean(errors.availability)} aria-describedby={errors.availability ? "availability-error" : undefined}>
                   <option value="" disabled>Select your availability</option><option>Weekdays</option><option>Weekends</option><option>Flexible</option><option>Evenings</option>
@@ -187,8 +209,9 @@ export default function CreatorOnboarding({ onSubmit }) {
               </div>
             </div>
 
+            {saveError && <p className="co-error" role="alert">{saveError}</p>}
             {submitted && <p className="co-success" role="status"><span aria-hidden="true">✓</span> Your creator profile is ready to go.</p>}
-            <button className="co-submit" type="submit">Complete my profile <span aria-hidden="true">↗</span></button>
+            <button className="co-submit" type="submit" disabled={saving}>{saving ? "Saving profile…" : "Complete my profile"} <span aria-hidden="true">↗</span></button>
             <p className="co-privacy-note"><span aria-hidden="true">♡</span> Your info stays yours. We’ll only use it to make better connections.</p>
           </form>
         </section>

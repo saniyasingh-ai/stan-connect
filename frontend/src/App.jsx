@@ -9,6 +9,7 @@ import {
   fetchReceivedCollaborationRequests,
   fetchSentCollaborationRequests,
   sendCollaborationRequest,
+  createMyCreatorProfile,
 } from "./api/creators.js";
 
 import {
@@ -41,11 +42,14 @@ export default function App() {
   const [authError, setAuthError] = useState("");
   const [onboardingRequired, setOnboardingRequired] = useState(false);
   const [profilePreview, setProfilePreview] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
 
   // Check existing session when app opens
   useEffect(() => {
     getCurrentUser()
-      .then(() => {
+      .then((user) => {
+        setCurrentUser(user);
+        setOnboardingRequired(user.creator_id == null);
         setAuthStatus("authenticated");
       })
       .catch((error) => {
@@ -64,7 +68,9 @@ export default function App() {
 
     try {
       await loginUser(credentials);
-      await getCurrentUser();
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+      setOnboardingRequired(user.creator_id == null);
       setAuthStatus("authenticated");
     } catch (error) {
       setAuthError(error.message);
@@ -80,10 +86,10 @@ export default function App() {
 
     try {
       await registerUser(credentials);
-      await loginUser(credentials);
-      await getCurrentUser();
+      const user = await getCurrentUser();
+      setCurrentUser(user);
       setProfilePreview(null);
-      setOnboardingRequired(true);
+      setOnboardingRequired(user.creator_id == null);
       setAuthStatus("authenticated");
     } catch (error) {
       setAuthError(error.message);
@@ -103,6 +109,7 @@ export default function App() {
     } finally {
       setOnboardingRequired(false);
       setProfilePreview(null);
+      setCurrentUser(null);
       setAuthStatus("unauthenticated");
     }
   }
@@ -136,49 +143,25 @@ export default function App() {
   }
 
   if (onboardingRequired) {
-    if (!profilePreview) {
-      return <CreatorOnboarding onSubmit={setProfilePreview} />;
-    }
-
-    const previewCreator = {
-      name: profilePreview.creatorName,
-      username: profilePreview.username,
-      city: profilePreview.location,
-      niche: profilePreview.niche,
-      platform: "Not specified",
-      follower_count: profilePreview.followerCount,
-      collaboration_goals: profilePreview.collaborationGoals,
-      availability: profilePreview.availability,
-      content_style: profilePreview.contentStyle,
-    };
-
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 sm:px-6">
-        <section className="mx-auto max-w-2xl">
-          <p className="text-sm font-semibold text-blue-700">Profile preview</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">Your creator profile is ready</h1>
-          <p className="mb-6 mt-2 text-sm leading-6 text-slate-600">
-            This is a local preview. Your profile has not been saved to the server.
-          </p>
-          <CreatorProfileCard creator={previewCreator} showActions={false} />
-          <button
-            type="button"
-            onClick={() => setOnboardingRequired(false)}
-            className="mt-5 min-h-11 w-full rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-          >
-            Continue to creator discovery
-          </button>
-        </section>
-      </main>
+      <CreatorOnboarding
+        onSubmit={async (payload) => {
+          const creator = await createMyCreatorProfile(payload);
+          const user = await getCurrentUser();
+          setCurrentUser(user);
+          setProfilePreview(creator);
+          setOnboardingRequired(false);
+        }}
+      />
     );
   }
 
   // Show existing app after authentication
-  return <CreatorDiscovery onLogout={handleLogout} />;
+  return <CreatorDiscovery onLogout={handleLogout} currentUser={currentUser} />;
 }
 
 // Existing Creator Discovery
-function CreatorDiscovery({ onLogout }) {
+function CreatorDiscovery({ onLogout, currentUser }) {
   const [creators, setCreators] = useState([]);
   const [selectedCreatorId, setSelectedCreatorId] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -214,6 +197,7 @@ function CreatorDiscovery({ onLogout }) {
       .then((profiles) => {
         setCreators(profiles);
         setSelectedCreatorId((currentId) => {
+          if (currentUser?.creator_id != null) return String(currentUser.creator_id);
           const currentExists = profiles.some(
             (profile) => String(profile.id) === currentId,
           );
@@ -235,7 +219,7 @@ function CreatorDiscovery({ onLogout }) {
       });
 
     return () => controller.abort();
-  }, [creatorRetry]);
+  }, [creatorRetry, currentUser?.creator_id]);
 
   useEffect(() => {
     if (!selectedCreatorId || creatorStatus !== "success") {
@@ -428,7 +412,7 @@ function CreatorDiscovery({ onLogout }) {
     return (
       <CreatorProfile
         creatorId={profileCreatorId}
-        canEdit={profileCreatorId === Number(selectedCreatorId)}
+        canEdit={profileCreatorId === Number(selectedCreatorId) && (currentUser?.creator_id == null || profileCreatorId === currentUser.creator_id)}
         onBack={() => setProfileCreatorId(null)}
         onProfileUpdated={handleProfileUpdated}
       />
@@ -559,7 +543,7 @@ function CreatorDiscovery({ onLogout }) {
               </p>
             )}
 
-            {creatorStatus === "success" && creators.length > 0 && (
+            {currentUser?.creator_id == null && creatorStatus === "success" && creators.length > 0 && (
               <label className="mt-4 block">
                 <span className="sr-only">
                   Select your creator profile
@@ -602,10 +586,7 @@ function CreatorDiscovery({ onLogout }) {
                 {selectedCreator.bio}
               </p>
 
-              <p className="mt-3 text-xs leading-5 text-blue-800">
-                Demo identity: changing the selected profile changes whose
-                sent and received requests you manage.
-              </p>
+              {currentUser?.creator_id == null && <p className="mt-3 text-xs leading-5 text-blue-800">Demo identity: changing the selected profile changes whose sent and received requests you manage.</p>}
 
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
                 <span>{creatorLocation(selectedCreator)}</span>

@@ -316,3 +316,22 @@ def test_duplicate_pending_request_is_rejected(client):
     assert second_response.status_code == 409
 
     recipient_client.close()
+
+def test_unauthenticated_user_cannot_fetch_creator_matches(client):
+    response = client.get("/api/creators/1/matches")
+    assert response.status_code == 401
+
+
+def test_creator_can_only_fetch_own_matches(client):
+    creator_id, _csrf = create_creator_profile(
+        client,
+        "matchowner@example.com",
+    )
+
+    own_response = client.get(f"/api/creators/{creator_id}/matches")
+    assert own_response.status_code == 200
+    assert own_response.json() == []
+
+    other_response = client.get(f"/api/creators/{creator_id + 100}/matches")
+    assert other_response.status_code == 403
+
