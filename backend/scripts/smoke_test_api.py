@@ -100,6 +100,9 @@ def main() -> int:
         check(all(item.get("creator", {}).get("id") != creator_id for item in match_items),
               "matching results never include the creator itself")
         print(f"INFO: matching returned {len(match_items)} candidate(s)")
+        check(len(match_items) > 0, "matching finds compatible seeded creators for a self-improvement profile")
+        check(any(item.get("match_type") == "complementary" for item in match_items),
+              "self-improvement profile receives a complementary education match")
 
         duplicate_profile = client.post("/api/creators/me", json=profile, headers=headers)
         check(duplicate_profile.status_code == 409, "second profile creation is rejected with HTTP 409")
