@@ -26,7 +26,7 @@ def _set_auth_cookies(
 ) -> None:
     cookie_options = {
         "secure": settings.session_cookie_secure,
-        "samesite": "lax",
+        "samesite": "none",
         "path": "/",
         "max_age": max_age,
     }
@@ -211,13 +211,13 @@ def logout(
         path="/",
         secure=settings.session_cookie_secure,
         httponly=True,
-        samesite="lax",
+        samesite="none",
     )
     response.delete_cookie(
         key=settings.csrf_cookie_name,
         path="/",
         secure=settings.session_cookie_secure,
         httponly=False,
-        samesite="lax",
+        samesite="none",
     )
     return {"status": "ok"}
