@@ -30,6 +30,10 @@ _NICHE_ALIASES = {
     "self_improvement": "personal_development",
     "personal_growth": "personal_development",
     "self_help": "personal_development",
+    "motivation": "personal_development",
+    "mindset": "personal_development",
+    "personal_development": "personal_development",
+    "self_development": "personal_development",
     "art": "photography",
     "comedy": "entertainment",
 }
