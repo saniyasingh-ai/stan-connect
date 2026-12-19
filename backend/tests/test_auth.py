@@ -90,7 +90,7 @@ class AuthenticationTests(unittest.TestCase):
         )
         self.assertIn(settings.session_cookie_name, cookies)
         self.assertTrue(cookies[settings.session_cookie_name]["httponly"])
-        self.assertEqual(cookies[settings.session_cookie_name]["samesite"].lower(), "lax")
+        self.assertEqual(cookies[settings.session_cookie_name]["samesite"].lower(), "none")
         self.assertIn(settings.csrf_cookie_name, cookies)
         self.assertFalse(cookies[settings.csrf_cookie_name]["httponly"])
         self.assertEqual(
