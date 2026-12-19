@@ -12,19 +12,15 @@
  * @property {string} availability
  * @property {string} content_style
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+import { getCsrfToken } from "./csrf.js";
 
-function csrfToken() {
-  const prefix = "stan_csrf=";
-  const cookie = document.cookie.split("; ").find((item) => item.startsWith(prefix));
-  return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : "";
-}
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 async function requestJson(path, { method = "GET", body, signal } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (!["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
-    const token = csrfToken();
+    const token = getCsrfToken();
     if (!token) throw new Error("Your security token is missing. Please log in again.");
     headers["X-CSRF-Token"] = token;
   }
