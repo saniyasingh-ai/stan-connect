@@ -79,6 +79,11 @@ def main() -> int:
         check(user.get("email") == email, "authenticated account is the new test account")
         check(user.get("creator_id") is None, "new account starts without a creator profile")
 
+        invalid_profile = dict(profile)
+        invalid_profile["follower_count"] = -1
+        invalid = client.post("/api/creators/me", json=invalid_profile, headers=headers)
+        check(invalid.status_code == 422, "negative follower count is rejected with HTTP 422")
+
         created = client.post("/api/creators/me", json=profile, headers=headers)
         check(created.status_code == 201, f"creator profile is created (HTTP {created.status_code})")
         creator = created.json()
@@ -99,10 +104,6 @@ def main() -> int:
         duplicate_profile = client.post("/api/creators/me", json=profile, headers=headers)
         check(duplicate_profile.status_code == 409, "second profile creation is rejected with HTTP 409")
 
-        invalid_profile = dict(profile)
-        invalid_profile["follower_count"] = -1
-        invalid = client.post("/api/creators/me", json=invalid_profile, headers=headers)
-        check(invalid.status_code == 409, "profile remains protected after an existing profile is linked")
 
         print("\\nTest account email:", email)
         print("Creator profile ID:", creator_id)
