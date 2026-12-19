@@ -27,6 +27,9 @@ NCR_CITIES = {"delhi", "gurugram", "noida", "faridabad", "ghaziabad"}
 _NICHE_ALIASES = {
     "tech": "technology",
     "wellness": "fitness",
+    "self_improvement": "personal_development",
+    "personal_growth": "personal_development",
+    "self_help": "personal_development",
     "art": "photography",
     "comedy": "entertainment",
 }
