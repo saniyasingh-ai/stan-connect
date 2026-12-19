@@ -25,20 +25,17 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(
-    title=settings.app_name,
+app = FastAPI(title=settings.app_name,
     description="API for discovering and connecting with nearby emerging creators.",
-    version="0.1.0",
-    lifespan=lifespan,
-)
+    version="0.1.0", lifespan=lifespan)
 
-# Allow the Vite React frontend to communicate with this backend locally.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-CSRF-Token"],
 )
 
 app.include_router(creators_router)
