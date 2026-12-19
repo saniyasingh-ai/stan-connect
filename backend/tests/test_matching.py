@@ -13,7 +13,7 @@ from app.models import Creator
 from app.routes.creators import list_creator_matches
 from app.schemas import CreatorMatchResponse
 from app.seed import DEMO_CREATORS, seed_creators
-from app.services.matching import MATCH_WEIGHTS, score_creators
+from app.services.matching import MATCH_WEIGHTS, canonical_niche, score_creators
 
 
 def make_creator(**overrides):
@@ -72,6 +72,18 @@ class MatchingScoringTests(unittest.TestCase):
         self.assertIsNone(
             score_creators(make_creator(niche="fitness"), make_creator(niche="gaming"))
         )
+
+    def test_motivation_aliases_match_personal_development(self):
+        for niche in ("Motivation", "Self-Improvement", "Personal Growth", "Self Help", "Mindset"):
+            self.assertEqual(canonical_niche(niche), "personal_development")
+
+        motivation = make_creator(niche="Motivation", city="Gurugram")
+        education = make_creator(niche="Education", city="Noida")
+        result = score_creators(motivation, education)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["match_type"], "complementary")
+        self.assertGreater(result["score"], 0)
 
     def test_non_overlapping_availability_scores_zero(self):
         result = score_creators(
@@ -157,6 +169,22 @@ class DemoSeedTests(unittest.TestCase):
             )
 
             self.assertIn("aashitech_demo", {match["creator"].username for match in similar})
+
+            motivation_profile = make_db_creator(
+                "motivation_creator",
+                "Motivation",
+                city="Gurugram",
+                locality="",
+            )
+            session.add(motivation_profile)
+            session.commit()
+            motivation_matches = list_creator_matches(
+                motivation_profile.id, "all", None, 100, session
+            )
+            self.assertIn(
+                "vikramexplains_demo",
+                {match["creator"].username for match in motivation_matches},
+            )
             self.assertIn(
                 "vikramexplains_demo",
                 {match["creator"].username for match in complementary},
