@@ -34,3 +34,9 @@ def migrate_creator_profile_columns(engine: Engine) -> None:
                         f"ALTER TABLE creators ADD COLUMN {column_name} {column_type}"
                     )
                 )
+
+def migrate_chat_tables(engine: Engine) -> None:
+    """Create the chat message table for existing installations."""
+    from app.models import ChatMessage
+
+    ChatMessage.__table__.create(bind=engine, checkfirst=True)
