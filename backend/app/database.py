@@ -4,7 +4,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import settings
-from app.migrations import migrate_auth_tables, migrate_creator_profile_columns
+from app.migrations import migrate_auth_tables, migrate_creator_profile_columns, migrate_chat_tables
 
 # check_same_thread=False is required for SQLite when used with FastAPI.
 engine = create_engine(
@@ -34,6 +34,7 @@ def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     migrate_auth_tables(engine)
     migrate_creator_profile_columns(engine)
+    migrate_chat_tables(engine)
 
 
 def get_db():

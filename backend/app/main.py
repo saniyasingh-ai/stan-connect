@@ -9,6 +9,7 @@ from app.config import settings
 from app.database import SessionLocal, init_db
 from app.routes.auth import router as auth_router
 from app.routes.collaboration_requests import router as collaboration_requests_router
+from app.routes.chat import router as chat_router
 from app.routes.creators import router as creators_router
 from app.seed import seed_creators
 
@@ -40,6 +41,7 @@ app.add_middleware(
 
 app.include_router(creators_router)
 app.include_router(collaboration_requests_router)
+app.include_router(chat_router)
 app.include_router(auth_router)
 
 

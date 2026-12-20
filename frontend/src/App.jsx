@@ -26,6 +26,7 @@ import CollaborationRequestModal from "./components/CollaborationRequestModal.js
 import CollaborationRequestsPanel from "./components/CollaborationRequestsPanel.jsx";
 import CreatorProfile from "./components/CreatorProfile.jsx";
 import FilterBar from "./components/FilterBar.jsx";
+import ChatPanel from "./components/ChatPanel.jsx";
 
 const INITIAL_FILTERS = { matchType: "all", minScore: 0, limit: 10 };
 
@@ -422,6 +423,12 @@ function CreatorDiscovery({ onLogout, currentUser }) {
             </span>
           </a>
 
+          <nav aria-label="Main navigation" className="hidden items-center gap-4 md:flex">
+            <a href="#matches-heading" className="text-sm font-medium text-slate-600 hover:text-blue-700">Discover</a>
+            <a href="#collaboration-requests-heading" className="text-sm font-medium text-slate-600 hover:text-blue-700">Requests</a>
+            <a href="#chat-section" className="text-sm font-semibold text-blue-700 hover:text-blue-800">Chats</a>
+          </nav>
+
           <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
               <span
@@ -708,6 +715,10 @@ function CreatorDiscovery({ onLogout, currentUser }) {
             }
           />
         )}
+
+        <div id="chat-section">
+          <ChatPanel />
+        </div>
       </main>
 
       {requestTarget && selectedCreator && (
