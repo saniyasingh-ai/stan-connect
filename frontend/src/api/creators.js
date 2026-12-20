@@ -75,3 +75,16 @@ export function decideCollaborationRequest(id, requestId, action, { signal } = {
   if (!["accept", "reject"].includes(action)) throw new TypeError("Request action must be accept or reject.");
   return requestJson(`/api/creators/${id}/collaboration-requests/${requestId}/${action}`, { method: "POST", signal });
 }
+
+
+export function fetchChatConversations({ signal } = {}) {
+  return requestJson("/api/chat/conversations", { signal });
+}
+export function fetchChatMessages(requestId, { signal } = {}) {
+  return requestJson(`/api/chat/conversations/${requestId}/messages`, { signal });
+}
+export function sendChatMessage(requestId, body) {
+  return requestJson(`/api/chat/conversations/${requestId}/messages`, {
+    method: "POST", body: { body },
+  });
+}
