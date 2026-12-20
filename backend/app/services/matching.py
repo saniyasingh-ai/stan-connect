@@ -97,7 +97,10 @@ def canonical_niche(value: str | None) -> str:
 
 
 def _canonical_city(value: str | None) -> str:
-    identifier = _identifier(value)
+    # UI/imported profiles may store a display label such as "Gurugram, India".
+    # Compare the city component, not the full display string.
+    city = (value or "").split(",", maxsplit=1)[0]
+    identifier = _identifier(city)
     return _CITY_ALIASES.get(identifier, identifier)
 
 

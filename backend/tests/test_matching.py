@@ -85,6 +85,18 @@ class MatchingScoringTests(unittest.TestCase):
         self.assertEqual(result["match_type"], "complementary")
         self.assertGreater(result["score"], 0)
 
+    def test_ncr_city_labels_with_country_suffix_are_normalized(self):
+        gurugram = make_creator(niche="Motivation", city="Gurugram, India")
+        noida = make_creator(niche="Education", city="Noida, India")
+
+        result = score_creators(gurugram, noida)
+
+        self.assertEqual(result["breakdown"]["location"]["score"], 45)
+        self.assertEqual(
+            result["breakdown"]["location"]["reason"],
+            "They are in different Delhi-NCR cities.",
+        )
+
     def test_non_overlapping_availability_scores_zero(self):
         result = score_creators(
             make_creator(availability="weekday_mornings"),
