@@ -25,7 +25,7 @@ import CreatorProfileCard from "./components/CreatorProfileCard.jsx";
 import CollaborationRequestModal from "./components/CollaborationRequestModal.jsx";
 import CollaborationRequestsPanel from "./components/CollaborationRequestsPanel.jsx";
 import CreatorProfile from "./components/CreatorProfile.jsx";
-import FilterBar from "./components/FilterBar.jsx";
+import FilterBar from "./components/FilterBar.jsx";\nimport ChatPanel from "./components/ChatPanel.jsx";
 
 const INITIAL_FILTERS = { matchType: "all", minScore: 0, limit: 10 };
 
@@ -422,7 +422,7 @@ function CreatorDiscovery({ onLogout, currentUser }) {
             </span>
           </a>
 
-          <div className="flex items-center gap-4">
+          <nav aria-label="Main navigation" className="hidden items-center gap-4 md:flex">\n            <a href="#matches-heading" className="text-sm font-medium text-slate-600 hover:text-blue-700">Discover</a>\n            <a href="#collaboration-requests-heading" className="text-sm font-medium text-slate-600 hover:text-blue-700">Requests</a>\n            <a href="#chat-section" className="text-sm font-semibold text-blue-700 hover:text-blue-800">Chats</a>\n          </nav>\n\n          <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
               <span
                 className={`size-2 rounded-full ${
