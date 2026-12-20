@@ -229,7 +229,7 @@ class CreatorMatchResponse(BaseModel):
 
     creator: CreatorResponse
     score: float
-    match_type: Literal["similar", "complementary"]
+    match_type: Literal["similar", "complementary", "discovery"]
     breakdown: dict[str, MatchFactorScore]
     reasons: list[str]
 
