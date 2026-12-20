@@ -174,3 +174,27 @@ class CollaborationRequest(Base):
         back_populates="received_collaboration_requests",
         foreign_keys=[recipient_id],
     )
+
+
+class ChatMessage(Base):
+    """A private text message exchanged inside an accepted collaboration."""
+
+    __tablename__ = "chat_messages"
+    __table_args__ = (
+        Index("ix_chat_messages_request_created", "collaboration_request_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    collaboration_request_id: Mapped[int] = mapped_column(
+        ForeignKey("collaboration_requests.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    sender_id: Mapped[int] = mapped_column(
+        ForeignKey("creators.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
