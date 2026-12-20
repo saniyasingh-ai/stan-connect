@@ -196,18 +196,10 @@ function CreatorDiscovery({ onLogout, currentUser }) {
     fetchCreators({ signal: controller.signal })
       .then((profiles) => {
         setCreators(profiles);
-        setSelectedCreatorId((currentId) => {
-          if (currentUser?.creator_id != null) return String(currentUser.creator_id);
-          const currentExists = profiles.some(
-            (profile) => String(profile.id) === currentId,
-          );
-
-          return currentExists
-            ? currentId
-            : profiles[0]
-              ? String(profiles[0].id)
-              : "";
-        });
+        // Collaboration actions always belong to the authenticated user's profile.
+        setSelectedCreatorId(
+          currentUser?.creator_id == null ? "" : String(currentUser.creator_id),
+        );
 
         setCreatorStatus("success");
       })
@@ -375,13 +367,6 @@ function CreatorDiscovery({ onLogout, currentUser }) {
     setSendError("");
   }
 
-  function handleSelectedProfileChange(event) {
-    setRequestTarget(null);
-    setSendStatus("idle");
-    setSendError("");
-    setSelectedCreatorId(event.target.value);
-  }
-
   function hasPendingRequestWith(creatorId) {
     return (
       sentRequests.some(
@@ -412,7 +397,7 @@ function CreatorDiscovery({ onLogout, currentUser }) {
     return (
       <CreatorProfile
         creatorId={profileCreatorId}
-        canEdit={profileCreatorId === Number(selectedCreatorId) && (currentUser?.creator_id == null || profileCreatorId === currentUser.creator_id)}
+        canEdit={profileCreatorId === currentUser?.creator_id}
         onBack={() => setProfileCreatorId(null)}
         onProfileUpdated={handleProfileUpdated}
       />
@@ -501,7 +486,7 @@ function CreatorDiscovery({ onLogout, currentUser }) {
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Choose the profile to find matches for.
+              Your authenticated profile is used for matching and collaboration requests.
             </p>
 
             {creatorStatus === "loading" && (
@@ -543,25 +528,7 @@ function CreatorDiscovery({ onLogout, currentUser }) {
               </p>
             )}
 
-            {currentUser?.creator_id == null && creatorStatus === "success" && creators.length > 0 && (
-              <label className="mt-4 block">
-                <span className="sr-only">
-                  Select your creator profile
-                </span>
 
-                <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-                  value={selectedCreatorId}
-                  onChange={handleSelectedProfileChange}
-                >
-                  {creators.map((creator) => (
-                    <option key={creator.id} value={creator.id}>
-                      {creator.name} | @{creator.username} | {creator.city}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
           </div>
 
           {selectedCreator && (
@@ -586,7 +553,7 @@ function CreatorDiscovery({ onLogout, currentUser }) {
                 {selectedCreator.bio}
               </p>
 
-              {currentUser?.creator_id == null && <p className="mt-3 text-xs leading-5 text-blue-800">Demo identity: changing the selected profile changes whose sent and received requests you manage.</p>}
+
 
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
                 <span>{creatorLocation(selectedCreator)}</span>
