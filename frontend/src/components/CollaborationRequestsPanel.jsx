@@ -183,8 +183,7 @@ export default function CollaborationRequestsPanel({
           Collaboration requests
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Managing requests as <span className="font-semibold text-slate-800">{creator.name}</span>.
-          Changing your selected profile changes this demo identity.
+          Requests sent and received by <span className="font-semibold text-slate-800">{creator.name}</span> on your account.
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
