@@ -185,7 +185,7 @@ def get_creator(
 
 def list_creator_matches(
     creator_id: int,
-    match_type: Literal["all", "similar", "complementary"],
+    match_type: Literal["all", "similar", "complementary", "discovery"],
     min_score: float | None,
     limit: int,
     db: Session,
