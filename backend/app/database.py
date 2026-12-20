@@ -33,7 +33,8 @@ def init_db() -> None:
 
     Base.metadata.create_all(bind=engine)
     migrate_auth_tables(engine)
-    migrate_creator_profile_columns(engine)\n    migrate_chat_tables(engine)
+    migrate_creator_profile_columns(engine)
+    migrate_chat_tables(engine)
 
 
 def get_db():
