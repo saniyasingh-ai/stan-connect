@@ -224,7 +224,7 @@ def _location_score(first: object, second: object) -> tuple[float, str]:
 
 
 def score_creators(first: object, second: object) -> dict | None:
-    """Score a pair, returning None when their niches are not a supported match."""
+    """Score all creators with usable niches; unrelated niches become discovery matches."""
     first_niche = canonical_niche(getattr(first, "niche", None))
     second_niche = canonical_niche(getattr(second, "niche", None))
     if not first_niche or not second_niche:
@@ -242,7 +242,13 @@ def score_creators(first: object, second: object) -> dict | None:
             f"{second_niche.replace('_', ' ')} are complementary niches."
         )
     else:
-        return None
+        match_type = "discovery"
+        niche_value = 0.25
+        niche_reason = (
+            f"{first_niche.replace('_', ' ').title()} and "
+            f"{second_niche.replace('_', ' ')} are different niches; "
+            "consider this an exploratory collaboration, not a close-fit match."
+        )
 
     location_value, location_reason = _location_score(first, second)
     goal_value, goal_reason = _goal_score(
