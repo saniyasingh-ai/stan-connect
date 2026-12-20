@@ -2,6 +2,7 @@ const MATCH_TYPES = [
   { value: "all", label: "All" },
   { value: "similar", label: "Similar" },
   { value: "complementary", label: "Complementary" },
+  { value: "discovery", label: "Discovery" },
 ];
 
 const RESULT_LIMITS = [1, 5, 10, 20, 50, 100];
