@@ -280,3 +280,30 @@ class CollaborationRequestResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     responded_at: datetime | None = None
+
+
+class ChatMessageCreate(BaseModel):
+    """A plain-text message sent in an accepted collaboration chat."""
+
+    body: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("body", mode="before")
+    @classmethod
+    def trim_body(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                raise ValueError("Message cannot be empty.")
+        return value
+
+
+class ChatMessageResponse(BaseModel):
+    """A chat message without private account or session information."""
+
+    id: int
+    collaboration_request_id: int
+    sender_id: int
+    body: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
