@@ -77,7 +77,7 @@ class User(Base):
         default=lambda: datetime.now(timezone.utc),
     )
     is_active: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True, server_default=text("1")
+        Boolean, nullable=False, default=True, server_default=text("true")
     )
 
     creator: Mapped["Creator | None"] = relationship(back_populates="user_account")
@@ -137,6 +137,7 @@ class CollaborationRequest(Base):
             "pair_high_id",
             unique=True,
             sqlite_where=text("status = 'pending'"),
+            postgresql_where=text("status = 'pending'"),
         ),
     )
 
