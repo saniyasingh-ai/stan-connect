@@ -1,4 +1,4 @@
-"""Small idempotent SQLite schema upgrades for the MVP."""
+"""Small idempotent schema upgrades compatible with SQLite and PostgreSQL."""
 
 from sqlalchemy import Engine, inspect, text
 
